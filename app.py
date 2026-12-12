@@ -596,13 +596,13 @@ def run_fb_reel_job(
     caption: str,
     page_id: str,
     page_token: str,
+    format_selector: str = "",
 ) -> None:
     """Download YouTube video as MP4 and publish it to Facebook Reels."""
-    fmt = (
-        "bestvideo[ext=mp4]+bestaudio[ext=m4a]/bestvideo+bestaudio/best"
-        if shutil.which("ffmpeg") is not None
-        else "best[ext=mp4]/best"
-    )
+    if shutil.which("ffmpeg") is not None:
+        fmt = format_selector or "bestvideo[ext=mp4]+bestaudio[ext=m4a]/bestvideo+bestaudio/best"
+    else:
+        fmt = "best[ext=mp4]/best"
     run_download_job(
         job_id=job_id,
         url=url,
@@ -656,6 +656,7 @@ def api_fb_post_reel():
     page_id = (data.get("page_id") or "").strip()
     page_token = (data.get("page_token") or "").strip()
     title = data.get("title") or "Facebook Reel"
+    format_selector = (data.get("format_selector") or "").strip()
 
     profile = fb_reels.get_profile(data.get("profile_id"))
     if not page_id and profile:
@@ -690,7 +691,7 @@ def api_fb_post_reel():
 
     thread = threading.Thread(
         target=run_fb_reel_job,
-        args=(job_id, url, caption, page_id, page_token),
+        args=(job_id, url, caption, page_id, page_token, format_selector),
         daemon=True,
     )
     thread.start()

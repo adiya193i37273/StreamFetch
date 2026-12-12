@@ -35,6 +35,7 @@ const capDescBtn = document.getElementById("cap-desc-btn");
 const fbCaptionInput = document.getElementById("fb-caption");
 const fbPostBtn = document.getElementById("fb-post-btn");
 const fbPostAllBtn = document.getElementById("fb-post-all-btn");
+const fbQualitySelect = document.getElementById("fb-quality-select");
 const capCharCount = document.getElementById("cap-char-count");
 const saveThumbBtn = document.getElementById("save-thumb-btn");
 const fetchSkeleton = document.getElementById("fetch-skeleton");
@@ -148,6 +149,21 @@ function renderVideoInfo(data) {
   ytDescBox.value = desc;
   fbCaptionInput.value = desc ? `${data.title}\n\n${desc}` : (data.title || "");
   updateCapCount();
+
+  if (fbQualitySelect) {
+    fbQualitySelect.innerHTML = "";
+    const videos = data.qualities?.video || [];
+    if (videos.length === 0) {
+      fbQualitySelect.innerHTML = `<option value="best[ext=mp4]/best">Best Available (Auto)</option>`;
+    } else {
+      videos.forEach((q) => {
+        const opt = document.createElement("option");
+        opt.value = q.format_selector;
+        opt.textContent = `${q.label}${q.fps_text ? " " + q.fps_text : ""} (${q.filesize_text})`;
+        fbQualitySelect.appendChild(opt);
+      });
+    }
+  }
 
   videoQualitiesEl.innerHTML = "";
   audioQualitiesEl.innerHTML = "";
@@ -542,6 +558,7 @@ if (fbPostAllBtn) {
             title: `${currentVideo.title} → ${p.name}`,
             caption,
             profile_id: p.id,
+            format_selector: fbQualitySelect ? fbQualitySelect.value : "",
           }),
         });
         const data = await res.json();
@@ -579,6 +596,7 @@ fbPostBtn.addEventListener("click", async () => {
         profile_id,
         page_id,
         page_token,
+        format_selector: fbQualitySelect ? fbQualitySelect.value : "",
       }),
     });
     const data = await res.json();
