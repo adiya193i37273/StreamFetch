@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+downloads/
+fb_config.json
+jobs.json
+cookies.txt
+.DS_Store

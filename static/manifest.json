@@ -1,0 +1,25 @@
+{
+  "name": "StreamFetch — YouTube Downloader & FB Reels",
+  "short_name": "StreamFetch",
+  "description": "Free all-quality YouTube downloader and Facebook Reels publisher.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b0d12",
+  "theme_color": "#ff3b5c",
+  "icons": [
+    {
+      "src": "/static/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/static/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
