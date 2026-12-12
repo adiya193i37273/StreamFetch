@@ -547,6 +547,13 @@ async function loadPersistedJobs() {
 loadFbProfiles();
 loadPersistedJobs();
 
+// Auto-fetch if opened via Android Share Intent (?url=...)
+const sharedParam = new URLSearchParams(window.location.search).get("url");
+if (sharedParam) {
+  urlInput.value = sharedParam;
+  fetchForm.requestSubmit();
+}
+
 // Bottom Navigation Bar
 const bnavBtns = document.querySelectorAll(".bnav-btn");
 const viewDownload = document.getElementById("view-download");

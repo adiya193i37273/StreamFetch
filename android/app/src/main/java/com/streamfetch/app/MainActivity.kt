@@ -3,6 +3,7 @@ package com.streamfetch.app
 import android.annotation.SuppressLint
 import android.app.DownloadManager
 import android.content.Context
+import android.content.Intent
 import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
@@ -27,6 +28,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var webView: WebView
     private lateinit var splashText: TextView
     private val appUrl = "http://127.0.0.1:5050"
+    private var pendingSharedUrl: String? = null
+    private var serverReady = false
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -86,7 +89,27 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        pendingSharedUrl = extractUrlFromIntent(intent)
         startEmbeddedServer()
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        val url = extractUrlFromIntent(intent)
+        if (url != null) {
+            pendingSharedUrl = url
+            if (serverReady) {
+                webView.loadUrl("$appUrl/?url=${Uri.encode(url)}")
+                pendingSharedUrl = null
+            }
+        }
+    }
+
+    private fun extractUrlFromIntent(intent: Intent?): String? {
+        if (intent?.action != Intent.ACTION_SEND) return null
+        val text = intent.getStringExtra(Intent.EXTRA_TEXT) ?: return null
+        val match = Regex("https?://\\S+").find(text)
+        return match?.value
     }
 
     private fun startEmbeddedServer() {
@@ -114,7 +137,10 @@ class MainActivity : AppCompatActivity() {
                     conn.connectTimeout = 400
                     conn.readTimeout = 400
                     if (conn.responseCode == 200) {
-                        runOnUiThread { webView.loadUrl(appUrl) }
+                        serverReady = true
+                        val target = pendingSharedUrl?.let { "$appUrl/?url=${Uri.encode(it)}" } ?: appUrl
+                        pendingSharedUrl = null
+                        runOnUiThread { webView.loadUrl(target) }
                         return@Thread
                     }
                 } catch (_: Exception) {
