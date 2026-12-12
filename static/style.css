@@ -25,7 +25,7 @@ body {
   color: var(--text);
   min-height: 100vh;
   line-height: 1.5;
-  padding: 20px 14px 48px;
+  padding: 20px 14px 96px;
 }
 
 .bg-glow {
@@ -33,9 +33,24 @@ body {
   inset: 0;
   pointer-events: none;
   background:
-    radial-gradient(600px circle at 15% 10%, rgba(255, 59, 92, 0.12), transparent 55%),
-    radial-gradient(500px circle at 85% 20%, rgba(59, 130, 246, 0.10), transparent 55%);
+    radial-gradient(600px circle at 15% 10%, rgba(255, 59, 92, 0.14), transparent 55%),
+    radial-gradient(500px circle at 85% 20%, rgba(59, 130, 246, 0.12), transparent 55%);
+  animation: glowDrift 12s ease-in-out infinite alternate;
   z-index: -1;
+}
+
+@keyframes glowDrift {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(12px, -10px, 0) scale(1.04); }
+}
+
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.card {
+  animation: fadeSlideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .container {
@@ -604,6 +619,84 @@ body {
 .fb-post-btn {
   width: 100%;
   background: linear-gradient(135deg, #1877f2, #3b82f6);
+}
+
+.nav-view {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  animation: fadeSlideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.bottom-nav {
+  position: fixed;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  width: min(520px, calc(100% - 24px));
+  background: rgba(19, 23, 34, 0.88);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 20px;
+  padding: 6px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55);
+  z-index: 1000;
+}
+
+.bnav-btn {
+  position: relative;
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  border-radius: 14px;
+  padding: 8px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  cursor: pointer;
+  transition: color 0.18s ease, background 0.18s ease, transform 0.12s ease;
+}
+
+.bnav-btn:active {
+  transform: scale(0.94);
+}
+
+.bnav-btn.active {
+  background: linear-gradient(135deg, rgba(255, 59, 92, 0.22), rgba(255, 120, 73, 0.16));
+  color: #fff;
+}
+
+.bnav-icon {
+  font-size: 1.1rem;
+  line-height: 1.2;
+}
+
+.bnav-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.bnav-badge {
+  position: absolute;
+  top: 4px;
+  right: 16%;
+  background: var(--accent);
+  color: #fff;
+  font-size: 0.65rem;
+  font-weight: 800;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 5px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 0 10px rgba(255, 59, 92, 0.7);
 }
 
 @media (max-width: 560px) {

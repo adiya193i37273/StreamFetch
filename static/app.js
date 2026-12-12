@@ -547,6 +547,43 @@ async function loadPersistedJobs() {
 loadFbProfiles();
 loadPersistedJobs();
 
+// Bottom Navigation Bar
+const bnavBtns = document.querySelectorAll(".bnav-btn");
+const viewDownload = document.getElementById("view-download");
+const viewQueue = document.getElementById("view-queue");
+const viewSaved = document.getElementById("view-saved");
+const queueBadge = document.getElementById("queue-badge");
+
+function switchNav(target) {
+  bnavBtns.forEach((b) => b.classList.toggle("active", b.dataset.nav === target));
+  viewDownload.classList.toggle("hidden", target !== "download" && target !== "fb");
+  viewQueue.classList.toggle("hidden", target !== "queue");
+  viewSaved.classList.toggle("hidden", target !== "saved");
+
+  if (target === "fb") {
+    videoSection.classList.remove("hidden");
+    const fbTab = document.querySelector('.tab-btn[data-tab="fb-reel"]');
+    if (fbTab) fbTab.click();
+  } else if (target === "download") {
+    const vidTab = document.querySelector('.tab-btn[data-tab="video"]');
+    if (vidTab) vidTab.click();
+  } else if (target === "saved") {
+    loadHistory();
+  }
+}
+
+bnavBtns.forEach((btn) => {
+  btn.addEventListener("click", () => switchNav(btn.dataset.nav));
+});
+
+function updateQueueBadge() {
+  if (!queueBadge) return;
+  const count = activePolls.size;
+  queueBadge.textContent = String(count);
+  queueBadge.classList.toggle("hidden", count === 0);
+}
+setInterval(updateQueueBadge, 800);
+
 // PWA Service Worker & Install Prompt
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("/sw.js").catch(() => {});

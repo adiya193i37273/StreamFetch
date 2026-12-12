@@ -30,133 +30,164 @@
       </div>
     </header>
 
-    <section class="card search-card">
-      <form id="fetch-form" class="url-form">
-        <div class="input-wrap">
-          <input
-            id="url-input"
-            type="url"
-            placeholder="Paste YouTube video or Shorts URL here..."
-            autocomplete="off"
-            required
-          />
-          <button type="button" id="paste-btn" class="ghost-btn" title="Paste from clipboard">
-            Paste
+    <!-- View 1: Download & FB Reels -->
+    <div id="view-download" class="nav-view">
+      <section class="card search-card">
+        <form id="fetch-form" class="url-form">
+          <div class="input-wrap">
+            <input
+              id="url-input"
+              type="url"
+              placeholder="Paste YouTube video or Shorts URL here..."
+              autocomplete="off"
+              required
+            />
+            <button type="button" id="paste-btn" class="ghost-btn" title="Paste from clipboard">
+              Paste
+            </button>
+          </div>
+          <button type="submit" id="fetch-btn" class="primary-btn">
+            <span class="btn-text">Fetch Qualities</span>
+            <span class="spinner hidden" id="fetch-spinner"></span>
           </button>
-        </div>
-        <button type="submit" id="fetch-btn" class="primary-btn">
-          <span class="btn-text">Fetch Qualities</span>
-          <span class="spinner hidden" id="fetch-spinner"></span>
-        </button>
-      </form>
-    </section>
+        </form>
+      </section>
 
-    <section id="video-section" class="card video-card hidden">
-      <div class="video-preview">
-        <div class="thumb-wrap">
-          <img id="video-thumb" src="" alt="Video thumbnail" />
-          <span id="video-duration" class="duration-pill">0:00</span>
-        </div>
-        <div class="video-meta">
-          <h2 id="video-title">Video Title</h2>
-          <p class="meta-sub">
-            <span id="video-channel">Channel</span>
-            <span class="sep">•</span>
-            <span id="video-views">0 views</span>
-          </p>
-          <div class="container-row" id="container-row">
-            <label for="container-select">Output Format:</label>
-            <select id="container-select">
-              <option value="mp4" selected>MP4 (Most Compatible)</option>
-              <option value="mkv">MKV (Lossless Merge)</option>
-              <option value="webm">WebM</option>
-            </select>
+      <section id="video-section" class="card video-card hidden">
+        <div class="video-preview">
+          <div class="thumb-wrap">
+            <img id="video-thumb" src="" alt="Video thumbnail" />
+            <span id="video-duration" class="duration-pill">0:00</span>
           </div>
-        </div>
-      </div>
-
-      <div class="tabs">
-        <button type="button" class="tab-btn active" data-tab="video">Video + Audio</button>
-        <button type="button" class="tab-btn" data-tab="audio">Audio Only</button>
-        <button type="button" class="tab-btn" data-tab="fb-reel">Post to Facebook Reel</button>
-      </div>
-
-      <div id="video-qualities" class="quality-grid"></div>
-      <div id="audio-qualities" class="quality-grid hidden"></div>
-
-      <div id="fb-reel-panel" class="fb-panel hidden">
-        <div class="fb-config-box">
-          <div class="fb-config-head">
-            <span>Saved Facebook Pages</span>
-            <span id="fb-config-status" class="fb-status">Not configured</span>
-          </div>
-          <div class="fb-fields">
-            <select id="fb-profile-select" style="flex:1 1 200px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:9px;padding:9px 12px;font-size:0.85rem;">
-              <option value="">-- Add New Facebook Page --</option>
-            </select>
-            <button type="button" id="fb-del-profile-btn" class="ghost-btn danger">Delete</button>
-          </div>
-          <div class="fb-fields">
-            <input id="fb-page-name" type="text" placeholder="Page Name (e.g. Stupidman Clips)" autocomplete="off" />
-            <input id="fb-page-id" type="text" placeholder="Facebook Page ID" autocomplete="off" />
-            <input id="fb-page-token" type="password" placeholder="Page Access Token (leave blank to keep saved)" autocomplete="off" />
-          </div>
-          <div class="fb-fields">
-            <button type="button" id="fb-save-btn" class="ghost-btn">Save Page Profile</button>
-            <button type="button" id="fb-check-btn" class="ghost-btn">Verify Token</button>
-          </div>
-          <div id="fb-check-result" class="fb-status"></div>
-        </div>
-
-        <div class="fb-config-box">
-          <div class="fb-config-head">
-            <span>YouTube Title &amp; Description (Separate)</span>
-          </div>
-          <div class="fb-fields" style="align-items:center;">
-            <input id="yt-title-box" type="text" readonly placeholder="Video Title" />
-            <button type="button" id="copy-title-btn" class="ghost-btn small">Copy Title</button>
-          </div>
-          <div class="fb-fields" style="align-items:flex-start;">
-            <textarea id="yt-desc-box" rows="3" readonly placeholder="Video Description" style="flex:1 1 240px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:9px;padding:9px 12px;font-size:0.82rem;resize:vertical;"></textarea>
-            <button type="button" id="copy-desc-btn" class="ghost-btn small">Copy Desc</button>
-          </div>
-        </div>
-
-        <div class="fb-caption-box">
-          <div class="fb-config-head">
-            <label for="fb-caption">Reel Caption to Post:</label>
-            <div style="display:flex;gap:6px;flex-wrap:wrap;">
-              <button type="button" class="ghost-btn small" id="cap-both-btn">Title + Desc</button>
-              <button type="button" class="ghost-btn small" id="cap-title-btn">Title Only</button>
-              <button type="button" class="ghost-btn small" id="cap-desc-btn">Desc Only</button>
+          <div class="video-meta">
+            <h2 id="video-title">Video Title</h2>
+            <p class="meta-sub">
+              <span id="video-channel">Channel</span>
+              <span class="sep">•</span>
+              <span id="video-views">0 views</span>
+            </p>
+            <div class="container-row" id="container-row">
+              <label for="container-select">Output Format:</label>
+              <select id="container-select">
+                <option value="mp4" selected>MP4 (Most Compatible)</option>
+                <option value="mkv">MKV (Lossless Merge)</option>
+                <option value="webm">WebM</option>
+              </select>
             </div>
           </div>
-          <textarea id="fb-caption" rows="5" placeholder="Caption will appear here..."></textarea>
         </div>
 
-        <button type="button" id="fb-post-btn" class="primary-btn fb-post-btn">
-          Download &amp; Post to Facebook Reel
-        </button>
-      </div>
-    </section>
+        <div class="tabs">
+          <button type="button" class="tab-btn active" data-tab="video">Video + Audio</button>
+          <button type="button" class="tab-btn" data-tab="audio">Audio Only</button>
+          <button type="button" class="tab-btn" data-tab="fb-reel">Post to Facebook Reel</button>
+        </div>
 
-    <section id="jobs-section" class="card hidden">
-      <div class="section-head">
-        <h3>Active Downloads</h3>
-      </div>
-      <div id="jobs-list" class="jobs-list"></div>
-    </section>
+        <div id="video-qualities" class="quality-grid"></div>
+        <div id="audio-qualities" class="quality-grid hidden"></div>
 
-    <section class="card">
-      <div class="section-head">
-        <h3>Saved Downloads</h3>
-        <button type="button" id="refresh-history-btn" class="ghost-btn small">Refresh</button>
-      </div>
-      <div id="history-list" class="history-list">
-        <p class="empty-msg">No downloaded files yet.</p>
-      </div>
-    </section>
+        <div id="fb-reel-panel" class="fb-panel hidden">
+          <div class="fb-config-box">
+            <div class="fb-config-head">
+              <span>Saved Facebook Pages</span>
+              <span id="fb-config-status" class="fb-status">Not configured</span>
+            </div>
+            <div class="fb-fields">
+              <select id="fb-profile-select" style="flex:1 1 200px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:9px;padding:9px 12px;font-size:0.85rem;">
+                <option value="">-- Add New Facebook Page --</option>
+              </select>
+              <button type="button" id="fb-del-profile-btn" class="ghost-btn danger">Delete</button>
+            </div>
+            <div class="fb-fields">
+              <input id="fb-page-name" type="text" placeholder="Page Name (e.g. Stupidman Clips)" autocomplete="off" />
+              <input id="fb-page-id" type="text" placeholder="Facebook Page ID" autocomplete="off" />
+              <input id="fb-page-token" type="password" placeholder="Page Access Token (leave blank to keep saved)" autocomplete="off" />
+            </div>
+            <div class="fb-fields">
+              <button type="button" id="fb-save-btn" class="ghost-btn">Save Page Profile</button>
+              <button type="button" id="fb-check-btn" class="ghost-btn">Verify Token</button>
+            </div>
+            <div id="fb-check-result" class="fb-status"></div>
+          </div>
+
+          <div class="fb-config-box">
+            <div class="fb-config-head">
+              <span>YouTube Title &amp; Description (Separate)</span>
+            </div>
+            <div class="fb-fields" style="align-items:center;">
+              <input id="yt-title-box" type="text" readonly placeholder="Video Title" />
+              <button type="button" id="copy-title-btn" class="ghost-btn small">Copy Title</button>
+            </div>
+            <div class="fb-fields" style="align-items:flex-start;">
+              <textarea id="yt-desc-box" rows="3" readonly placeholder="Video Description" style="flex:1 1 240px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:9px;padding:9px 12px;font-size:0.82rem;resize:vertical;"></textarea>
+              <button type="button" id="copy-desc-btn" class="ghost-btn small">Copy Desc</button>
+            </div>
+          </div>
+
+          <div class="fb-caption-box">
+            <div class="fb-config-head">
+              <label for="fb-caption">Reel Caption to Post:</label>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button type="button" class="ghost-btn small" id="cap-both-btn">Title + Desc</button>
+                <button type="button" class="ghost-btn small" id="cap-title-btn">Title Only</button>
+                <button type="button" class="ghost-btn small" id="cap-desc-btn">Desc Only</button>
+              </div>
+            </div>
+            <textarea id="fb-caption" rows="5" placeholder="Caption will appear here..."></textarea>
+          </div>
+
+          <button type="button" id="fb-post-btn" class="primary-btn fb-post-btn">
+            Download &amp; Post to Facebook Reel
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <!-- View 2: Queue / Active Downloads -->
+    <div id="view-queue" class="nav-view hidden">
+      <section id="jobs-section" class="card">
+        <div class="section-head">
+          <h3>Active &amp; Recent Jobs</h3>
+        </div>
+        <div id="jobs-list" class="jobs-list">
+          <p class="empty-msg">No active downloads yet.</p>
+        </div>
+      </section>
+    </div>
+
+    <!-- View 3: Saved Files -->
+    <div id="view-saved" class="nav-view hidden">
+      <section class="card">
+        <div class="section-head">
+          <h3>Saved Downloads</h3>
+          <button type="button" id="refresh-history-btn" class="ghost-btn small">Refresh</button>
+        </div>
+        <div id="history-list" class="history-list">
+          <p class="empty-msg">No downloaded files yet.</p>
+        </div>
+      </section>
+    </div>
   </main>
+
+  <nav class="bottom-nav" aria-label="Main navigation">
+    <button type="button" class="bnav-btn active" data-nav="download">
+      <span class="bnav-icon">⬇</span>
+      <span class="bnav-label">Download</span>
+    </button>
+    <button type="button" class="bnav-btn" data-nav="fb">
+      <span class="bnav-icon">🎬</span>
+      <span class="bnav-label">FB Reels</span>
+    </button>
+    <button type="button" class="bnav-btn" data-nav="queue">
+      <span class="bnav-icon">⚡</span>
+      <span class="bnav-label">Queue</span>
+      <span id="queue-badge" class="bnav-badge hidden">0</span>
+    </button>
+    <button type="button" class="bnav-btn" data-nav="saved">
+      <span class="bnav-icon">📁</span>
+      <span class="bnav-label">Saved</span>
+    </button>
+  </nav>
 
   <div id="toast-container" class="toast-container"></div>
   <script src="/static/app.js"></script>
