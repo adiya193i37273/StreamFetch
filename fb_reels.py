@@ -8,7 +8,9 @@ from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional
 
 GRAPH_API_VERSION = "v21.0"
-CONFIG_PATH = Path(__file__).resolve().parent / "fb_config.json"
+DATA_DIR = Path(os.environ.get("STREAMFETCH_DATA_DIR") or Path(__file__).resolve().parent)
+DATA_DIR.mkdir(parents=True, exist_ok=True)
+CONFIG_PATH = DATA_DIR / "fb_config.json"
 
 
 def _load_store() -> Dict[str, Any]:

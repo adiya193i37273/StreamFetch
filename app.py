@@ -14,9 +14,11 @@ import yt_dlp
 import fb_reels
 
 BASE_DIR = Path(__file__).resolve().parent
-DOWNLOAD_DIR = BASE_DIR / "downloads"
+DATA_DIR = Path(os.environ.get("STREAMFETCH_DATA_DIR") or BASE_DIR)
+DATA_DIR.mkdir(parents=True, exist_ok=True)
+DOWNLOAD_DIR = DATA_DIR / "downloads"
 DOWNLOAD_DIR.mkdir(parents=True, exist_ok=True)
-JOBS_FILE = BASE_DIR / "jobs.json"
+JOBS_FILE = DATA_DIR / "jobs.json"
 
 app = Flask(__name__)
 
