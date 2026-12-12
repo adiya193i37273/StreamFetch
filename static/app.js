@@ -23,6 +23,8 @@ const fbPageIdInput = document.getElementById("fb-page-id");
 const fbPageTokenInput = document.getElementById("fb-page-token");
 const fbSaveBtn = document.getElementById("fb-save-btn");
 const fbCheckBtn = document.getElementById("fb-check-btn");
+const fbAnalyzeBtn = document.getElementById("fb-analyze-btn");
+const fbAnalyticsBox = document.getElementById("fb-analytics-box");
 const fbCheckResult = document.getElementById("fb-check-result");
 const fbConfigStatus = document.getElementById("fb-config-status");
 const ytTitleBox = document.getElementById("yt-title-box");
@@ -486,6 +488,48 @@ fbCheckBtn.addEventListener("click", async () => {
     fbCheckResult.textContent = `Check failed: ${err.message}`;
   }
 });
+
+if (fbAnalyzeBtn) {
+  fbAnalyzeBtn.addEventListener("click", async () => {
+    fbAnalyticsBox.classList.remove("hidden");
+    fbAnalyticsBox.innerHTML = `<p class="muted-text">Analyzing Facebook Page...</p>`;
+    try {
+      const res = await fetch("/api/fb/analyze", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          profile_id: fbProfileSelect.value || null,
+          page_id: fbPageIdInput.value.trim(),
+          page_token: fbPageTokenInput.value.trim(),
+        }),
+      });
+      const d = await res.json();
+      if (!d.ok) {
+        fbAnalyticsBox.innerHTML = `<p class="empty-msg">Error: ${d.error || "Could not analyze page"}</p>`;
+        return;
+      }
+      const p = d.page;
+      const s = d.summary;
+      const vidsHtml = (d.videos || []).slice(0, 5).map((v) =>
+        `<div style="padding:6px 0;border-top:1px solid var(--border);font-size:0.8rem;">
+          <div><strong>${v.caption}</strong></div>
+          <div style="color:var(--muted);">${v.created_time} • 👁 ${v.views} • 👍 ${v.likes} • 💬 ${v.comments}</div>
+        </div>`
+      ).join("");
+      fbAnalyticsBox.innerHTML = `
+        <div style="margin-top:8px;padding:10px;background:var(--bg);border-radius:10px;border:1px solid var(--border);">
+          <div style="font-weight:700;font-size:0.95rem;">${p.name} <small style="color:var(--muted);">(${p.category})</small></div>
+          <div style="font-size:0.82rem;color:var(--muted);margin:4px 0 8px;">
+            Followers: <strong>${p.followers}</strong> • Recent Videos: <strong>${s.recent_count}</strong> • Total Views: <strong>${s.total_views}</strong> • Avg Views: <strong>${s.avg_views}</strong>
+          </div>
+          ${vidsHtml || '<div style="font-size:0.8rem;color:var(--muted);">No recent videos found.</div>'}
+        </div>
+      `;
+    } catch (err) {
+      fbAnalyticsBox.innerHTML = `<p class="empty-msg">Analyze failed: ${err.message}</p>`;
+    }
+  });
+}
 
 copyTitleBtn.addEventListener("click", async () => {
   if (!ytTitleBox.value) return;

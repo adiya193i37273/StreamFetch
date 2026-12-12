@@ -596,6 +596,16 @@ def api_fb_check_token():
     return jsonify(fb_reels.check_fb_token(page_id, page_token))
 
 
+@app.route("/api/fb/analyze", methods=["POST"])
+def api_fb_analyze():
+    """Analyze a saved or provided Facebook Page."""
+    data = request.get_json(silent=True) or {}
+    profile = fb_reels.get_profile(data.get("profile_id"))
+    page_id = (data.get("page_id") or (profile or {}).get("page_id") or "").strip()
+    page_token = (data.get("page_token") or (profile or {}).get("page_token") or "").strip()
+    return jsonify(fb_reels.analyze_fb_page(page_id, page_token))
+
+
 def run_fb_reel_job(
     job_id: str,
     url: str,

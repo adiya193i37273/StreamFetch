@@ -256,3 +256,73 @@ def check_fb_token(page_id: str, page_token: str) -> Dict[str, Any]:
         "granted_permissions": granted,
         "raw_error": me.get("error"),
     }
+
+
+def analyze_fb_page(page_id: str, page_token: str) -> Dict[str, Any]:
+    """Fetch Page overview, recent Reels/videos, and engagement summary."""
+    if not page_id or not page_token:
+        return {"ok": False, "error": "Page ID and Page Access Token are required."}
+
+    def _get(path: str) -> Dict[str, Any]:
+        sep = "&" if "?" in path else "?"
+        url = f"https://graph.facebook.com/{GRAPH_API_VERSION}/{path}{sep}access_token={urllib.parse.quote(page_token)}"
+        req = urllib.request.Request(url, method="GET")
+        try:
+            with urllib.request.urlopen(req, timeout=25) as resp:
+                return json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError as exc:
+            body = exc.read().decode("utf-8", errors="replace")
+            try:
+                msg = json.loads(body).get("error", {}).get("message") or body
+            except Exception:
+                msg = body
+            return {"error": msg}
+
+    info = _get(f"{page_id}?fields=id,name,category,followers_count,fan_count,about,link")
+    if "error" in info:
+        return {"ok": False, "error": info["error"]}
+
+    reels_res = _get(
+        f"{page_id}/videos?fields=id,description,title,created_time,length,views,likes.summary(true),comments.summary(true)&limit=10"
+    )
+    videos = reels_res.get("data") or []
+    parsed_videos = []
+    total_views = 0
+    for v in videos:
+        views = int(v.get("views") or 0)
+        likes = int((v.get("likes") or {}).get("summary", {}).get("total_count") or 0)
+        comments = int((v.get("comments") or {}).get("summary", {}).get("total_count") or 0)
+        total_views += views
+        parsed_videos.append(
+            {
+                "id": v.get("id"),
+                "caption": (v.get("description") or v.get("title") or "Untitled")[:100],
+                "created_time": (v.get("created_time") or "")[:10],
+                "views": views,
+                "likes": likes,
+                "comments": comments,
+            }
+        )
+
+    best_video = max(parsed_videos, key=lambda x: x["views"], default=None)
+    avg_views = round(total_views / len(parsed_videos), 1) if parsed_videos else 0
+
+    return {
+        "ok": True,
+        "page": {
+            "id": info.get("id"),
+            "name": info.get("name") or "Facebook Page",
+            "category": info.get("category") or "",
+            "followers": info.get("followers_count") or 0,
+            "fans": info.get("fan_count") or 0,
+            "about": info.get("about") or "",
+            "link": info.get("link") or "",
+        },
+        "summary": {
+            "recent_count": len(parsed_videos),
+            "total_views": total_views,
+            "avg_views": avg_views,
+            "best_video": best_video,
+        },
+        "videos": parsed_videos,
+    }
