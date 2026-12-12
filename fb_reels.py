@@ -89,9 +89,8 @@ def save_profile(name: str, page_id: str, page_token: str, profile_id: Optional[
 
     if profile_id:
         for p in store["profiles"]:
-            if p["id"] == profile_id:
+            if p["id"] == profile_id and p.get("page_id") == page_id:
                 p["name"] = name
-                p["page_id"] = page_id
                 if page_token:
                     p["page_token"] = page_token
                 store["active_id"] = profile_id
