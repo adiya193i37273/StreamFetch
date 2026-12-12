@@ -34,6 +34,12 @@ const capTitleBtn = document.getElementById("cap-title-btn");
 const capDescBtn = document.getElementById("cap-desc-btn");
 const fbCaptionInput = document.getElementById("fb-caption");
 const fbPostBtn = document.getElementById("fb-post-btn");
+const fbPostAllBtn = document.getElementById("fb-post-all-btn");
+const capCharCount = document.getElementById("cap-char-count");
+const saveThumbBtn = document.getElementById("save-thumb-btn");
+const fetchSkeleton = document.getElementById("fetch-skeleton");
+const historySearch = document.getElementById("history-search");
+const splashScreen = document.getElementById("splash-screen");
 const tabBtns = document.querySelectorAll(".tab-btn");
 
 const jobsSection = document.getElementById("jobs-section");
@@ -103,6 +109,8 @@ fetchForm.addEventListener("submit", async (e) => {
 
   fetchBtn.disabled = true;
   fetchSpinner.classList.remove("hidden");
+  videoSection.classList.add("hidden");
+  if (fetchSkeleton) fetchSkeleton.classList.remove("hidden");
 
   try {
     const res = await fetch("/api/info", {
@@ -121,11 +129,15 @@ fetchForm.addEventListener("submit", async (e) => {
   } finally {
     fetchBtn.disabled = false;
     fetchSpinner.classList.add("hidden");
+    if (fetchSkeleton) fetchSkeleton.classList.add("hidden");
   }
 });
 
 function renderVideoInfo(data) {
   videoThumb.src = data.thumbnail || "";
+  if (saveThumbBtn && data.thumbnail) {
+    saveThumbBtn.href = data.thumbnail;
+  }
   videoDuration.textContent = data.duration_text || "0:00";
   videoTitle.textContent = data.title || "Untitled";
   videoChannel.textContent = data.channel || "Unknown";
@@ -135,6 +147,7 @@ function renderVideoInfo(data) {
   ytTitleBox.value = data.title || "";
   ytDescBox.value = desc;
   fbCaptionInput.value = desc ? `${data.title}\n\n${desc}` : (data.title || "");
+  updateCapCount();
 
   videoQualitiesEl.innerHTML = "";
   audioQualitiesEl.innerHTML = "";
@@ -301,40 +314,54 @@ function pollJob(jobId) {
   activePolls.set(jobId, timer);
 }
 
+let cachedHistoryFiles = [];
+
+function renderHistoryList() {
+  const q = (historySearch?.value || "").trim().toLowerCase();
+  const files = q
+    ? cachedHistoryFiles.filter((f) => f.filename.toLowerCase().includes(q))
+    : cachedHistoryFiles;
+  if (files.length === 0) {
+    historyList.innerHTML = `<p class="empty-msg">${q ? "No matching files." : "No downloaded files yet."}</p>`;
+    return;
+  }
+  historyList.innerHTML = "";
+  files.forEach((f) => {
+    const row = document.createElement("div");
+    row.className = "history-row";
+    row.innerHTML = `
+      <div class="history-info">
+        <div class="history-name"></div>
+        <div class="history-size"></div>
+      </div>
+      <div class="history-actions">
+        <a class="ghost-btn small" href="/api/history/file/${encodeURIComponent(f.filename)}">Save</a>
+        <button type="button" class="ghost-btn small danger">Delete</button>
+      </div>
+    `;
+    row.querySelector(".history-name").textContent = f.filename;
+    row.querySelector(".history-size").textContent = f.size;
+    row.querySelector(".danger").addEventListener("click", async () => {
+      await fetch(`/api/history/file/${encodeURIComponent(f.filename)}`, {
+        method: "DELETE",
+      });
+      showToast("File deleted", "info");
+      loadHistory();
+    });
+    historyList.appendChild(row);
+  });
+}
+
+if (historySearch) {
+  historySearch.addEventListener("input", renderHistoryList);
+}
+
 async function loadHistory() {
   try {
     const res = await fetch("/api/history");
     const data = await res.json();
-    const files = data.files || [];
-    if (files.length === 0) {
-      historyList.innerHTML = `<p class="empty-msg">No downloaded files yet.</p>`;
-      return;
-    }
-    historyList.innerHTML = "";
-    files.forEach((f) => {
-      const row = document.createElement("div");
-      row.className = "history-row";
-      row.innerHTML = `
-        <div class="history-info">
-          <div class="history-name"></div>
-          <div class="history-size"></div>
-        </div>
-        <div class="history-actions">
-          <a class="ghost-btn small" href="/api/history/file/${encodeURIComponent(f.filename)}">Save</a>
-          <button type="button" class="ghost-btn small danger">Delete</button>
-        </div>
-      `;
-      row.querySelector(".history-name").textContent = f.filename;
-      row.querySelector(".history-size").textContent = f.size;
-      row.querySelector(".danger").addEventListener("click", async () => {
-        await fetch(`/api/history/file/${encodeURIComponent(f.filename)}`, {
-          method: "DELETE",
-        });
-        showToast("File deleted", "info");
-        loadHistory();
-      });
-      historyList.appendChild(row);
-    });
+    cachedHistoryFiles = data.files || [];
+    renderHistoryList();
   } catch {
     historyList.innerHTML = `<p class="empty-msg">Could not load history.</p>`;
   }
@@ -456,19 +483,80 @@ copyDescBtn.addEventListener("click", async () => {
   showToast("Description copied!", "ok");
 });
 
+function updateCapCount() {
+  if (capCharCount) {
+    capCharCount.textContent = `(${fbCaptionInput.value.length} chars)`;
+  }
+}
+
+fbCaptionInput.addEventListener("input", updateCapCount);
+
+document.querySelectorAll(".chip-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const tag = btn.dataset.tag;
+    if (!fbCaptionInput.value.includes(tag)) {
+      fbCaptionInput.value = fbCaptionInput.value.trim()
+        ? `${fbCaptionInput.value.trim()} ${tag}`
+        : tag;
+      updateCapCount();
+    }
+  });
+});
+
 capBothBtn.addEventListener("click", () => {
   const t = ytTitleBox.value.trim();
   const d = ytDescBox.value.trim();
   fbCaptionInput.value = d ? `${t}\n\n${d}` : t;
+  updateCapCount();
 });
 
 capTitleBtn.addEventListener("click", () => {
   fbCaptionInput.value = ytTitleBox.value.trim();
+  updateCapCount();
 });
 
 capDescBtn.addEventListener("click", () => {
   fbCaptionInput.value = ytDescBox.value.trim();
+  updateCapCount();
 });
+
+if (fbPostAllBtn) {
+  fbPostAllBtn.addEventListener("click", async () => {
+    if (!currentVideo) {
+      showToast("Fetch a YouTube video first");
+      return;
+    }
+    const validProfiles = fbProfiles.filter((p) => p.has_token);
+    if (validProfiles.length === 0) {
+      showToast("Save at least one Facebook Page profile first");
+      return;
+    }
+    const caption = fbCaptionInput.value.trim();
+    for (const p of validProfiles) {
+      try {
+        const res = await fetch("/api/fb/post-reel", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            url: currentVideo.webpage_url,
+            title: `${currentVideo.title} → ${p.name}`,
+            caption,
+            profile_id: p.id,
+          }),
+        });
+        const data = await res.json();
+        if (res.ok) {
+          jobsSection.classList.remove("hidden");
+          createJobRow(data.job_id, `FB Reel (${p.name}): ${currentVideo.title}`);
+          pollJob(data.job_id);
+        }
+      } catch {
+        // continue
+      }
+    }
+    showToast(`Queued Reel for ${validProfiles.length} page(s)!`, "ok");
+  });
+}
 
 fbPostBtn.addEventListener("click", async () => {
   if (!currentVideo) {
@@ -546,6 +634,11 @@ async function loadPersistedJobs() {
 
 loadFbProfiles();
 loadPersistedJobs();
+
+// Dismiss splash loading page smoothly
+if (splashScreen) {
+  setTimeout(() => splashScreen.classList.add("fade-out"), 650);
+}
 
 // Auto-fetch if opened via Android Share Intent (?url=...)
 const sharedParam = new URLSearchParams(window.location.search).get("url");
