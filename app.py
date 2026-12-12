@@ -328,8 +328,11 @@ def run_download_job(
             pp["preferredquality"] = audio_bitrate
         ydl_opts["postprocessors"] = [pp]
     else:
-        ydl_opts["format"] = format_selector or "bestvideo+bestaudio/best"
-        ydl_opts["merge_output_format"] = container if container in ("mp4", "mkv", "webm") else "mp4"
+        if shutil.which("ffmpeg") is None:
+            ydl_opts["format"] = "best[ext=mp4]/best"
+        else:
+            ydl_opts["format"] = format_selector or "bestvideo+bestaudio/best"
+            ydl_opts["merge_output_format"] = container if container in ("mp4", "mkv", "webm") else "mp4"
 
     try:
         with yt_dlp.YoutubeDL(ydl_opts) as ydl:
@@ -593,11 +596,16 @@ def run_fb_reel_job(
     page_token: str,
 ) -> None:
     """Download YouTube video as MP4 and publish it to Facebook Reels."""
+    fmt = (
+        "bestvideo[ext=mp4]+bestaudio[ext=m4a]/bestvideo+bestaudio/best"
+        if shutil.which("ffmpeg") is not None
+        else "best[ext=mp4]/best"
+    )
     run_download_job(
         job_id=job_id,
         url=url,
         mode="video",
-        format_selector="bestvideo[ext=mp4]+bestaudio[ext=m4a]/bestvideo+bestaudio/best",
+        format_selector=fmt,
         container="mp4",
         audio_codec="mp3",
         audio_bitrate="192",
