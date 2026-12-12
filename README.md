@@ -1,12 +1,12 @@
 <p align="center">
-  <img src="static/logo.png" alt="StreamFetch Logo" width="110" />
+  <img src="static/logo.png" alt="StreamFetch Logo" width="140" />
 </p>
 
 <h1 align="center">StreamFetch</h1>
 
 <p align="center">
-  <strong>Free All-Quality YouTube Downloader &amp; Facebook Reels Publisher</strong><br/>
-  144p to 8K UHD • 60fps • MP3/M4A/OPUS • Multi-Page Facebook Reels • PWA &amp; Android APK
+  <strong>Standalone Android APK &amp; Web App — Free All-Quality YouTube Downloader &amp; Facebook Reels Publisher</strong><br/>
+  144p to 8K UHD • 60fps • MP3/M4A/OPUS • Multi-Page Facebook Reels • Zero-Setup Android APK
 </p>
 
 ---
