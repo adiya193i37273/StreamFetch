@@ -1,4 +1,4 @@
-name: Build Android APK & Release
+name: Build Standalone Android APK & Release
 
 on:
   push:
@@ -30,7 +30,13 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Build Release APK
+      - name: Bundle Python app into Android project
+        run: |
+          mkdir -p android/app/src/main/python
+          cp app.py fb_reels.py android/app/src/main/python/
+          cp -r templates static android/app/src/main/python/
+
+      - name: Build Standalone Release APK
         working-directory: android
         run: gradle assembleRelease
 
@@ -43,7 +49,7 @@ jobs:
           tag_name: latest
           name: StreamFetch Latest APK
           body: |
-            Automated Android APK build for **StreamFetch**.
-            > Note: Start the local StreamFetch server (`python3 app.py`) on your phone before opening the app.
+            Standalone Android APK for **StreamFetch** (embedded Python + Flask + yt-dlp).
+            Just download, install, and open — no Termux or Python setup required!
           files: StreamFetch.apk
           overwrite_files: true
