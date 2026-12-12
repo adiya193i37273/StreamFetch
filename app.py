@@ -373,6 +373,12 @@ def run_download_job(
             update_job(job_id, status="error", error="Download finished but output file was not found.")
     except Exception as exc:
         update_job(job_id, status="error", error=str(exc))
+    finally:
+        if filepath and os.path.exists(filepath):
+            try:
+                os.remove(filepath)
+            except OSError:
+                pass
 
 
 @app.route("/sw.js")
@@ -645,6 +651,12 @@ def run_fb_reel_job(
         )
     except Exception as exc:
         update_job(job_id, status="error", error=str(exc))
+    finally:
+        if filepath and os.path.exists(filepath):
+            try:
+                os.remove(filepath)
+            except OSError:
+                pass
 
 
 @app.route("/api/fb/post-reel", methods=["POST"])
