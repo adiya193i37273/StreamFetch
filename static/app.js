@@ -41,6 +41,11 @@ const fbQualitySelect = document.getElementById("fb-quality-select");
 const capCharCount = document.getElementById("cap-char-count");
 const saveThumbBtn = document.getElementById("save-thumb-btn");
 const fetchSkeleton = document.getElementById("fetch-skeleton");
+const advisorBox = document.getElementById("advisor-box");
+const advisorVerdict = document.getElementById("advisor-verdict");
+const advisorPage = document.getElementById("advisor-page");
+const advisorReasons = document.getElementById("advisor-reasons");
+const advisorCaptions = document.getElementById("advisor-captions");
 const historySearch = document.getElementById("history-search");
 const splashScreen = document.getElementById("splash-screen");
 const tabBtns = document.querySelectorAll(".tab-btn");
@@ -151,6 +156,27 @@ function renderVideoInfo(data) {
   ytDescBox.value = desc;
   fbCaptionInput.value = desc ? `${data.title}\n\n${desc}` : (data.title || "");
   updateCapCount();
+
+  if (advisorBox && data.advice) {
+    advisorBox.classList.remove("hidden");
+    advisorVerdict.textContent = data.advice.verdict || "POST IT ✅";
+    advisorPage.textContent = `Best for: ${data.advice.target_page || "Stupid Man"}`;
+    advisorReasons.textContent = (data.advice.reasons || []).join(" • ");
+    advisorCaptions.innerHTML = "";
+    (data.advice.captions || []).forEach((cap) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "ghost-btn small";
+      btn.style.textAlign = "left";
+      btn.textContent = `Use: ${cap}`;
+      btn.addEventListener("click", () => {
+        fbCaptionInput.value = cap;
+        updateCapCount();
+        showToast("Caption applied!", "ok");
+      });
+      advisorCaptions.appendChild(btn);
+    });
+  }
 
   if (fbQualitySelect) {
     fbQualitySelect.innerHTML = "";

@@ -5,6 +5,8 @@ import uuid
 import time
 import threading
 import shutil
+import urllib.parse
+import urllib.request
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -433,10 +435,87 @@ def api_info():
                 "description": info.get("description") or "",
                 "webpage_url": info.get("webpage_url") or url,
                 "qualities": qualities,
+                "advice": build_reel_advice(
+                    info.get("title") or "",
+                    info.get("duration"),
+                    info.get("width"),
+                    info.get("height"),
+                ),
             }
         )
     except Exception as exc:
-        return jsonify({"error": f"Failed to fetch video info: {exc}"}), 400
+        # Fallback to YouTube oEmbed for title/thumbnail/advice if yt-dlp hits bot-check
+        try:
+            oembed_url = f"https://www.youtube.com/oembed?url={urllib.parse.quote(url)}&format=json"
+            with urllib.request.urlopen(oembed_url, timeout=10) as resp:
+                oe = json.loads(resp.read().decode("utf-8"))
+            title = oe.get("title") or "YouTube Video"
+            return jsonify(
+                {
+                    "id": None,
+                    "title": title,
+                    "thumbnail": oe.get("thumbnail_url"),
+                    "channel": oe.get("author_name") or "YouTube",
+                    "duration": None,
+                    "duration_text": "Short",
+                    "view_count": None,
+                    "description": "",
+                    "webpage_url": url,
+                    "qualities": {"video": [], "audio": []},
+                    "partial_warning": str(exc),
+                    "advice": build_reel_advice(title, None, oe.get("width"), oe.get("height")),
+                }
+            )
+        except Exception:
+            return jsonify({"error": f"Failed to fetch video info: {exc}"}), 400
+
+
+def build_reel_advice(title: str, duration: Any, width: Any, height: Any) -> Dict[str, Any]:
+    """Generate Post/Skip verdict and 3 viral Reel captions based on Stupid Man & StupidmanAuto formulas."""
+    t_lower = title.lower()
+    is_vertical = bool(width and height and int(height) > int(width))
+    dur = float(duration) if duration else None
+
+    auto_kw = ("car", "bike", "supra", "gt", "bmw", "mustang", "thar", "scorpio", "splendor", "exhaust", "cold start", "drift", "engine", "turbo", "racing")
+    is_auto = any(k in t_lower for k in auto_kw)
+
+    reasons = []
+    verdict = "POST IT ✅"
+    if dur is not None:
+        if dur <= 35:
+            reasons.append(f"Great length ({int(dur)}s — sweet spot is 12–35s)")
+        elif dur <= 55:
+            reasons.append(f"Okay length ({int(dur)}s — try trimming under 35s if possible)")
+        else:
+            verdict = "TRIM OR SKIP ⚠️"
+            reasons.append(f"Too long ({int(dur)}s — videos over 55s get lower completion)")
+
+    if is_vertical:
+        reasons.append("Vertical 9:16 format (ideal for Reels)")
+
+    target_page = "StupidmanAuto" if is_auto else "Stupid Man"
+    reasons.append(f"Best fit: {target_page}")
+
+    clean_title = re.sub(r"#\S+", "", title).strip()
+    if is_auto:
+        captions = [
+            f"{clean_title} 💀🔥 #cars #supercars #bikes #automotive #reels",
+            f"Wait for it 😭🔊 #indianmemes #cars #bikes #reels #viral",
+            f"This hits different 🔥🏁 #automotive #carsoftiktok #reels #trending",
+        ]
+    else:
+        captions = [
+            f"Wait for the end 😭🥀 #funny #memes #funnymoments #reels #foryou",
+            f"{clean_title} 😭🤣 #memes #funny #reels #foryou",
+            f"No way this actually happened 💀😭 #funnymoments #memes #viral #reels",
+        ]
+
+    return {
+        "verdict": verdict,
+        "target_page": target_page,
+        "reasons": reasons,
+        "captions": captions,
+    }
 
 
 @app.route("/api/download", methods=["POST"])
