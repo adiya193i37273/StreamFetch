@@ -39,6 +39,7 @@ android {
 chaquopy {
     defaultConfig {
         version = "3.11"
+        buildPython("python3.11")
         pip {
             install("flask==3.0.3")
             install("yt-dlp")
