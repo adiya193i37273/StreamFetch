@@ -265,6 +265,7 @@ def run_download_job(
     container: str,
     audio_codec: str,
     audio_bitrate: str,
+    final_status: str = "completed",
 ) -> None:
     """Execute yt-dlp download in a background thread and track progress."""
     final_filepath: Optional[str] = None
@@ -363,10 +364,10 @@ def run_download_job(
             size_bytes = os.path.getsize(final_filepath)
             update_job(
                 job_id,
-                status="completed",
-                percent=100.0,
-                speed="Done",
-                eta="0:00",
+                status=final_status,
+                percent=100.0 if final_status == "completed" else 99.0,
+                speed="Done" if final_status == "completed" else "Uploading to Facebook...",
+                eta="0:00" if final_status == "completed" else "--:--",
                 filename=filename,
                 filepath=final_filepath,
                 filesize=format_bytes(size_bytes),
@@ -375,12 +376,6 @@ def run_download_job(
             update_job(job_id, status="error", error="Download finished but output file was not found.")
     except Exception as exc:
         update_job(job_id, status="error", error=str(exc))
-    finally:
-        if filepath and os.path.exists(filepath):
-            try:
-                os.remove(filepath)
-            except OSError:
-                pass
 
 
 @app.route("/sw.js")
@@ -706,12 +701,13 @@ def run_fb_reel_job(
         container="mp4",
         audio_codec="mp3",
         audio_bitrate="192",
+        final_status="uploading_fb",
     )
 
     with jobs_lock:
         job = dict(jobs.get(job_id) or {})
 
-    if job.get("status") != "completed" or not job.get("filepath"):
+    if job.get("status") != "uploading_fb" or not job.get("filepath"):
         return
 
     filepath = job["filepath"]
