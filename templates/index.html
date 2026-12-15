@@ -108,6 +108,17 @@
           <div id="advisor-captions" style="display:flex;flex-direction:column;gap:6px;margin-top:4px;"></div>
         </div>
 
+        <div class="fb-config-box" style="margin-bottom:14px;padding:10px 14px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+            <label style="display:flex;align-items:center;gap:8px;font-size:0.84rem;cursor:pointer;">
+              <input id="anti-reuse-toggle" type="checkbox" style="width:auto;accent-color:var(--accent);" />
+              <span><strong>Anti-Reuse Remix</strong> (4% zoom + 1.02× speed + metadata strip)</span>
+            </label>
+            <input id="watermark-input" type="text" placeholder="Watermark (e.g. @stupidman.clips)" style="flex:1 1 180px;max-width:240px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:6px 10px;font-size:0.8rem;" />
+          </div>
+          <div style="font-size:0.74rem;color:var(--muted);margin-top:4px;">Note: Source metadata is always stripped automatically on every download.</div>
+        </div>
+
         <div class="tabs">
           <button type="button" class="tab-btn active" data-tab="video">Video + Audio</button>
           <button type="button" class="tab-btn" data-tab="audio">Audio Only</button>

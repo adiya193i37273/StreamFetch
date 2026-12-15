@@ -257,6 +257,52 @@ def update_job(job_id: str, **kwargs: Any) -> None:
                 _save_jobs_locked()
 
 
+def clean_video_file(filepath: str, remix: bool = False, watermark: str = "") -> str:
+    """Strip all metadata from video (and optionally apply anti-reuse remix via ffmpeg)."""
+    if shutil.which("ffmpeg") is None or not os.path.exists(filepath):
+        return filepath
+
+    base, ext = os.path.splitext(filepath)
+    if ext.lower() not in (".mp4", ".mkv", ".webm", ".mov"):
+        return filepath
+
+    tmp_out = f"{base}.clean{ext}"
+    if not remix:
+        cmd = [
+            "ffmpeg", "-y", "-i", filepath,
+            "-map_metadata", "-1", "-map_chapters", "-1",
+            "-c", "copy", tmp_out,
+        ]
+    else:
+        vf_parts = [
+            "scale=trunc(iw*1.04/2)*2:trunc(ih*1.04/2)*2",
+            "crop=trunc(iw/1.04/2)*2:trunc(ih/1.04/2)*2",
+            "setpts=PTS/1.02",
+        ]
+        if watermark.strip():
+            safe_wm = watermark.strip().replace(":", "\\:").replace("'", "")
+            vf_parts.append(
+                f"drawtext=text='{safe_wm}':fontcolor=white@0.65:fontsize=28:x=(w-text_w)/2:y=h-80"
+            )
+        cmd = [
+            "ffmpeg", "-y", "-i", filepath,
+            "-map_metadata", "-1", "-map_chapters", "-1",
+            "-vf", ",".join(vf_parts),
+            "-af", "atempo=1.02",
+            "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
+            "-c:a", "aac", "-b:a", "128k",
+            tmp_out,
+        ]
+
+    import subprocess
+    res = subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
+    if res.returncode == 0 and os.path.exists(tmp_out) and os.path.getsize(tmp_out) > 0:
+        os.replace(tmp_out, filepath)
+    elif os.path.exists(tmp_out):
+        os.remove(tmp_out)
+    return filepath
+
+
 def run_download_job(
     job_id: str,
     url: str,
@@ -266,6 +312,8 @@ def run_download_job(
     audio_codec: str,
     audio_bitrate: str,
     final_status: str = "completed",
+    remix: bool = False,
+    watermark: str = "",
 ) -> None:
     """Execute yt-dlp download in a background thread and track progress."""
     final_filepath: Optional[str] = None
@@ -360,6 +408,9 @@ def run_download_job(
                 final_filepath = str(matches[0])
 
         if final_filepath and os.path.exists(final_filepath):
+            if mode == "video":
+                update_job(job_id, status="merging", speed="Cleaning metadata..." if not remix else "Applying anti-reuse remix...")
+                final_filepath = clean_video_file(final_filepath, remix=remix, watermark=watermark)
             filename = os.path.basename(final_filepath)
             size_bytes = os.path.getsize(final_filepath)
             update_job(
@@ -524,6 +575,8 @@ def api_download():
     audio_codec = data.get("audio_codec", "mp3")
     audio_bitrate = str(data.get("audio_bitrate", "192"))
     title = data.get("title", "Video")
+    remix = bool(data.get("remix", False))
+    watermark = (data.get("watermark") or "").strip()
 
     if not url:
         return jsonify({"error": "Missing video URL."}), 400
@@ -549,7 +602,7 @@ def api_download():
 
     thread = threading.Thread(
         target=run_download_job,
-        args=(job_id, url, mode, format_selector, container, audio_codec, audio_bitrate),
+        args=(job_id, url, mode, format_selector, container, audio_codec, audio_bitrate, "completed", remix, watermark),
         daemon=True,
     )
     thread.start()
@@ -687,6 +740,8 @@ def run_fb_reel_job(
     page_id: str,
     page_token: str,
     format_selector: str = "",
+    remix: bool = False,
+    watermark: str = "",
 ) -> None:
     """Download YouTube video as MP4 and publish it to Facebook Reels."""
     if shutil.which("ffmpeg") is not None:
@@ -702,6 +757,8 @@ def run_fb_reel_job(
         audio_codec="mp3",
         audio_bitrate="192",
         final_status="uploading_fb",
+        remix=remix,
+        watermark=watermark,
     )
 
     with jobs_lock:
@@ -754,6 +811,8 @@ def api_fb_post_reel():
     page_token = (data.get("page_token") or "").strip()
     title = data.get("title") or "Facebook Reel"
     format_selector = (data.get("format_selector") or "").strip()
+    remix = bool(data.get("remix", False))
+    watermark = (data.get("watermark") or "").strip()
 
     profile = fb_reels.get_profile(data.get("profile_id"))
     if not page_id and profile:
@@ -788,7 +847,7 @@ def api_fb_post_reel():
 
     thread = threading.Thread(
         target=run_fb_reel_job,
-        args=(job_id, url, caption, page_id, page_token, format_selector),
+        args=(job_id, url, caption, page_id, page_token, format_selector, remix, watermark),
         daemon=True,
     )
     thread.start()

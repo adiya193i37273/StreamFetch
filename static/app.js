@@ -38,6 +38,8 @@ const fbCaptionInput = document.getElementById("fb-caption");
 const fbPostBtn = document.getElementById("fb-post-btn");
 const fbPostAllBtn = document.getElementById("fb-post-all-btn");
 const fbQualitySelect = document.getElementById("fb-quality-select");
+const antiReuseToggle = document.getElementById("anti-reuse-toggle");
+const watermarkInput = document.getElementById("watermark-input");
 const capCharCount = document.getElementById("cap-char-count");
 const saveThumbBtn = document.getElementById("save-thumb-btn");
 const fetchSkeleton = document.getElementById("fetch-skeleton");
@@ -222,6 +224,8 @@ function renderVideoInfo(data) {
           mode: "video",
           format_selector: q.format_selector,
           container: containerSelect.value,
+          remix: antiReuseToggle ? antiReuseToggle.checked : false,
+          watermark: watermarkInput ? watermarkInput.value.trim() : "",
         });
       });
       videoQualitiesEl.appendChild(card);
@@ -629,6 +633,8 @@ if (fbPostAllBtn) {
             caption,
             profile_id: p.id,
             format_selector: fbQualitySelect ? fbQualitySelect.value : "",
+            remix: antiReuseToggle ? antiReuseToggle.checked : false,
+            watermark: watermarkInput ? watermarkInput.value.trim() : "",
           }),
         });
         const data = await res.json();
@@ -667,6 +673,8 @@ fbPostBtn.addEventListener("click", async () => {
         page_id,
         page_token,
         format_selector: fbQualitySelect ? fbQualitySelect.value : "",
+        remix: antiReuseToggle ? antiReuseToggle.checked : false,
+        watermark: watermarkInput ? watermarkInput.value.trim() : "",
       }),
     });
     const data = await res.json();
